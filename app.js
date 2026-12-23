@@ -15,6 +15,7 @@ const PROGRESS_BITS = { easy: 1, medium: 2, hard: 4 };
 const STORAGE_KEY = 'chessLevelsProgress';
 const PIECE_LETTER = { 1: 'P', 2: 'N', 3: 'B', 4: 'R', 5: 'Q', 6: 'K' };
 const MIN_BOT_DELAY = 240;
+const MUSIC_SRC = 'media/music.mp3';
 
 const boardEl = document.getElementById('board');
 const levelButtons = Array.from(document.querySelectorAll('.level'));
@@ -28,6 +29,7 @@ const endVeil = document.getElementById('end-veil');
 const endCard = endVeil.querySelector('.end-card');
 const endIcon = document.getElementById('end-icon');
 const endRestart = document.getElementById('end-restart');
+const musicBtn = document.getElementById('music-btn');
 const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const state = {
@@ -52,6 +54,9 @@ const state = {
   rewardLevel: null,
   endType: null,
   copiedTimer: 0,
+  musicUnlocked: false,
+  musicPlaying: false,
+  audio: null,
 };
 
 const squareEls = new Map();
@@ -276,6 +281,9 @@ function startLevel(lvl) {
   state.gameOver = false;
   state.status = null;
   state.pendingPromotion = null;
+  resetMusic();
+  state.musicUnlocked = false;
+  musicBtn.hidden = true;
 
   updateLevels();
   renderBoard();
@@ -390,12 +398,21 @@ function completeBotThink(pending, move) {
 }
 
 function commitMove(move) {
+  const mover = state.engine.turn;
+  const movedPiece = state.engine.board[moveFrom(move)];
+  const humanKingMove = mover === WHITE && (movedPiece & 7) === 6;
+
   state.engine.makeMove(move);
   state.lastMove = move;
   state.hashHistory.push(state.engine.hash);
   state.selectedSq = -1;
   state.movesForSelected = [];
   state.thinking = false;
+
+  if (humanKingMove && state.level === 'medium' && !state.musicUnlocked) {
+    state.musicUnlocked = true;
+    musicBtn.hidden = false;
+  }
 
   const status = getGameStatus(state.engine, state.hashHistory);
   state.status = status;
@@ -470,6 +487,54 @@ function showEndVeil(type) {
   }
   endVeil.hidden = false;
 }
+
+// ---------- Music ----------
+
+function getAudio() {
+  if (!state.audio) {
+    const audio = new Audio();
+    audio.preload = 'auto';
+    audio.src = MUSIC_SRC;
+    audio.loop = true;
+    audio.addEventListener('ended', () => setMusicPlaying(false));
+    state.audio = audio;
+  }
+  return state.audio;
+}
+
+function setMusicPlaying(playing) {
+  state.musicPlaying = playing;
+  musicBtn.classList.toggle('is-playing', playing);
+  musicBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+  musicBtn.setAttribute('aria-label', playing ? 'Пауза' : 'Послушать музыку');
+}
+
+function resetMusic() {
+  if (state.audio) {
+    try {
+      state.audio.pause();
+      state.audio.currentTime = 0;
+    } catch (err) { /* ignore */ }
+  }
+  setMusicPlaying(false);
+}
+
+async function toggleMusic() {
+  const audio = getAudio();
+  if (!audio.paused) {
+    audio.pause();
+    setMusicPlaying(false);
+    return;
+  }
+  try {
+    await audio.play();
+    if (!audio.paused) setMusicPlaying(true);
+  } catch (err) {
+    setMusicPlaying(false);
+  }
+}
+
+musicBtn.addEventListener('click', toggleMusic);
 
 // ---------- Input ----------
 

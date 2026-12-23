@@ -43,7 +43,21 @@
       <circle cx="12" cy="12" r="8.3" fill="none" stroke="currentColor" stroke-width="1.7"/>
       <path d="M12 3.7a8.3 8.3 0 0 1 0 16.6Z" fill="currentColor"/>
     </symbol>
+    <symbol id="i-music" viewBox="0 0 24 24">
+      <path d="M9.6 17.4V6.5l8.8-1.9v10.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="7.1" cy="17.5" rx="2.6" ry="2.2" fill="currentColor"/>
+      <ellipse cx="15.9" cy="15.3" rx="2.6" ry="2.2" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24">
+      <rect x="6.6" y="5.4" width="3.7" height="13.2" rx="1.5" fill="currentColor"/>
+      <rect x="13.7" y="5.4" width="3.7" height="13.2" rx="1.5" fill="currentColor"/>
+    </symbol>
   </svg>
+
+  <button class="music-btn" id="music-btn" type="button" aria-label="Послушать музыку" aria-pressed="false" hidden>
+    <svg class="music-icon icon-play" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-music"/></svg>
+    <svg class="music-icon icon-pause" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pause"/></svg>
+  </button>
 
   <main class="stage">
     <section class="board-frame" id="board-frame" aria-label="Шахматная доска">

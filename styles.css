@@ -224,6 +224,80 @@ body::after {
   to { opacity: 1; }
 }
 
+/* ---------- Music button ---------- */
+
+.music-btn {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + clamp(14px, 2.4vmin, 24px));
+  right: calc(env(safe-area-inset-right, 0px) + clamp(14px, 2.4vmin, 24px));
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  width: clamp(46px, 6.2vmin, 56px);
+  height: clamp(46px, 6.2vmin, 56px);
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(230, 189, 121, 0.36);
+  background:
+    radial-gradient(circle at 34% 26%, rgba(230, 189, 121, 0.24), transparent 62%),
+    linear-gradient(155deg, #211811 0%, #0b0806 58%, #050403 100%);
+  color: var(--gold-bright);
+  cursor: pointer;
+  box-shadow:
+    0 18px 38px -16px rgba(0, 0, 0, 0.95),
+    0 0 34px -14px rgba(230, 189, 121, 0.55),
+    inset 0 1px 0 rgba(255, 242, 214, 0.16);
+  transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease, background 0.24s ease;
+  -webkit-tap-highlight-color: transparent;
+  animation: musicIn 0.42s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+.music-icon {
+  display: none;
+  width: 52%;
+  height: 52%;
+  filter: drop-shadow(0 0 8px rgba(230, 189, 121, 0.4));
+}
+.music-btn .icon-play { display: block; }
+.music-btn.is-playing .icon-play { display: none; }
+.music-btn.is-playing .icon-pause { display: block; }
+.music-btn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(230, 189, 121, 0.68);
+  background:
+    radial-gradient(circle at 34% 26%, rgba(230, 189, 121, 0.32), transparent 64%),
+    linear-gradient(155deg, #2a1f15 0%, #0e0a07 58%, #060504 100%);
+  box-shadow:
+    0 22px 44px -16px rgba(0, 0, 0, 0.95),
+    0 0 42px -12px rgba(230, 189, 121, 0.72),
+    inset 0 1px 0 rgba(255, 242, 214, 0.22);
+}
+.music-btn:active { transform: translateY(0) scale(0.95); }
+.music-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+.music-btn.is-playing {
+  border-color: rgba(230, 189, 121, 0.66);
+  box-shadow:
+    0 18px 38px -16px rgba(0, 0, 0, 0.95),
+    0 0 42px -10px rgba(230, 189, 121, 0.78),
+    inset 0 1px 0 rgba(255, 242, 214, 0.22);
+}
+.music-btn.is-playing::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 1px solid rgba(230, 189, 121, 0.5);
+  pointer-events: none;
+  animation: musicRing 2.1s ease-out infinite;
+}
+@keyframes musicIn {
+  from { opacity: 0; transform: translateY(-8px) scale(0.86); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes musicRing {
+  0% { opacity: 0.7; transform: scale(0.92); }
+  70%, 100% { opacity: 0; transform: scale(1.22); }
+}
+
 /* ---------- End-of-game pill ---------- */
 
 .end-veil {
